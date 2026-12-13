@@ -4,23 +4,23 @@
 
 # ChatterBox AI
 
-**ChatterBox AI** is a clean, beginner-friendly AI chatbot web application built with **Python**, **Streamlit**, and the official **Google Gen AI SDK (`google-genai`)**. It provides an interactive, multi-turn conversational experience with streaming responses, session-based chat management, a dark indigo-violet theme, and graceful error handling for both local development and Streamlit Community Cloud deployment.
+**ChatterBox AI** is a clean, beginner-friendly AI chatbot web application built with **Node.js**, **Express**, and the official **Google Gen AI SDK (`@google/genai`)**. It provides an interactive, multi-turn conversational experience with Server-Sent Events (SSE) streaming, session-based chat management, a responsive dark indigo-violet interface, and graceful error handling.
 
 ---
 
 ## Features
 
-- **Multi-Turn AI Conversations**: Maintains full conversation context across turns using the Google Gemini API and `st.session_state`.
-- **Streaming Responses & Loading State**: Displays a thinking indicator while waiting for the first token, then streams replies smoothly in real time.
-- **Consistent AI Personality**: Configured with a dedicated `system_instruction` so ChatterBox AI stays friendly, clear, helpful, and conversational.
+- **Multi-Turn AI Conversations**: Maintains full conversation context across turns using `@google/genai` (`ai.chats.create()`).
+- **Real-Time Streaming & Loading State**: Displays a thinking indicator while waiting for the first token, then streams responses over Server-Sent Events (`POST /api/chat`).
+- **Consistent AI Personality**: Configured with a dedicated `systemInstruction` so ChatterBox AI stays friendly, clear, helpful, and conversational.
 - **Session Chat Management**:
   - **New Conversation**: Start fresh conversations while keeping earlier session chats accessible in the sidebar.
   - **Clear Current Chat**: Reset the active conversation back to the welcome screen with one click.
-  - **Session History Switcher**: Switch between conversations created during your active browser session.
-- **Modern Dark UI**: Custom dark theme (`.streamlit/config.toml` + responsive CSS) with subtle blue/purple accents, distinct user and assistant message styling, an empty-state welcome screen with clickable starter prompts, and mobile-responsive spacing.
+  - **Session History Switcher**: Switch between conversations created during your active browser session (`sessionStorage`).
+- **Modern Dark UI**: Custom dark theme with subtle indigo/violet accents, distinct user and assistant message cards, an empty-state welcome screen with clickable starter prompts, and a responsive mobile drawer.
 - **Configurable & Secure**:
   - Model selection configurable via `GEMINI_MODEL` (defaults to `gemini-2.5-flash`).
-  - Credentials loaded from `.env` locally or `st.secrets` in Streamlit Community Cloud — never hardcoded or exposed in the UI.
+  - API credentials loaded strictly on the Node.js server via `dotenv` — never exposed in frontend JavaScript.
   - Graceful handling of missing API keys, empty messages, rate limits, and network/API errors.
 
 ---
@@ -29,11 +29,11 @@
 
 | Layer | Technology |
 | :--- | :--- |
-| **Language** | Python 3.10+ (tested on Python 3.11) |
-| **Web Framework** | [Streamlit](https://streamlit.io/) |
-| **AI SDK & Model** | [Google Gen AI Python SDK (`google-genai`)](https://pypi.org/project/google-genai/) + Gemini (`gemini-2.5-flash` default) |
-| **State Management** | Streamlit Session State (`st.session_state`) |
-| **Configuration** | `python-dotenv` (`.env`) and Streamlit Secrets (`st.secrets`) |
+| **Runtime** | Node.js 18+ (tested on Node.js v22) |
+| **Backend Server** | [Express](https://expressjs.com/) |
+| **AI SDK & Model** | [Google Gen AI Node.js SDK (`@google/genai`)](https://www.npmjs.com/package/@google/genai) + Gemini (`gemini-2.5-flash` default) |
+| **Frontend** | Vanilla HTML5, CSS3, ES Modules / Browser Fetch + SSE |
+| **Configuration** | `dotenv` (`.env`) |
 | **Version Control** | Git & GitHub |
 
 ---
@@ -43,7 +43,7 @@
 ### Welcome Screen & Empty State
 ![ChatterBox AI Welcome Screen](assets/screenshot-welcome.png)
 
-> *Dark theme with indigo-purple accents, sidebar chat management controls, configuration status card, starter prompt cards, and bottom chat input.*
+> *Dark theme with indigo-purple accents, sidebar chat management controls, configuration status card, starter prompt cards, and bottom message composer.*
 
 ---
 
@@ -55,18 +55,24 @@ chatterbox-ai/
 ├── .github/
 │   └── workflows/
 │       └── pages.yml        # GitHub Actions workflow for GitHub Pages
-├── .streamlit/
-│   └── config.toml          # Native dark theme configuration
 ├── assets/
 │   ├── logo.png             # ChatterBox AI application icon
 │   └── screenshot-welcome.png
 ├── docs/
 │   ├── assets/              # Static assets for the GitHub Pages showcase
-│   └── index.html           # GitHub Pages showcase & live demo landing page
-├── app.py                   # Main Streamlit application
-├── requirements.txt         # Python dependencies
+│   └── index.html           # GitHub Pages showcase landing page
+├── public/
+│   ├── assets/
+│   │   └── logo.png
+│   ├── index.html           # Frontend web UI
+│   ├── styles.css           # Dark theme & responsive styles
+│   └── app.js               # Chat state, SSE streaming, Markdown rendering
+├── test/
+│   └── server.test.js       # Automated Node.js test suite (node --test)
+├── server.js                # Express server & Gemini API integration
+├── package.json             # Node.js scripts and dependencies
 ├── .env.example             # Environment variable template
-├── .gitignore               # Excludes .env, secrets.toml, and venv files
+├── .gitignore               # Excludes .env and node_modules
 ├── LICENSE                  # MIT License
 └── README.md                # Project documentation
 ```
@@ -75,7 +81,7 @@ chatterbox-ai/
 
 ## Prerequisites
 
-- **Python 3.10 or higher** installed ([python.org](https://www.python.org/downloads/))
+- **Node.js 18 or higher** and **npm** installed ([nodejs.org](https://nodejs.org/))
 - **Git** installed ([git-scm.com](https://git-scm.com/))
 - A **Google Gemini API key** from [Google AI Studio](https://aistudio.google.com/apikey)
 
@@ -90,37 +96,17 @@ chatterbox-ai/
    cd chatterbox-ai
    ```
 
-2. **Set up a virtual environment** (recommended):
-
-   **On Windows (PowerShell):**
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
-
-   **On Windows (Command Prompt):**
-   ```cmd
-   python -m venv .venv
-   .\.venv\Scripts\activate.bat
-   ```
-
-   **On macOS / Linux:**
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. **Install dependencies:**
+2. **Install Node.js dependencies:**
 
    ```bash
-   pip install -r requirements.txt
+   npm install
    ```
 
 ---
 
 ## API Key Configuration
 
-ChatterBox AI loads configuration from environment variables using `python-dotenv` (with automatic fallback to `st.secrets` when deployed).
+ChatterBox AI loads configuration from environment variables on the server using `dotenv`.
 
 1. **Copy `.env.example` to `.env`:**
 
@@ -139,78 +125,83 @@ ChatterBox AI loads configuration from environment variables using `python-doten
    ```env
    GEMINI_API_KEY=your_actual_gemini_api_key_here
    GEMINI_MODEL=gemini-2.5-flash
+   PORT=3000
    ```
 
-   - `GEMINI_API_KEY`: Required. Obtain a free or paid key from [Google AI Studio](https://aistudio.google.com/apikey).
+   - `GEMINI_API_KEY`: Required. Obtain a key from [Google AI Studio](https://aistudio.google.com/apikey).
    - `GEMINI_MODEL`: Optional. Defaults to `gemini-2.5-flash`. Other supported options include `gemini-2.5-pro` and `gemini-2.5-flash-lite`.
+   - `PORT`: Optional. Defaults to `3000`.
 
-> **Security Note:** `.env` and `.streamlit/secrets.toml` are listed in `.gitignore` so your credentials are never committed to GitHub.
+> **Security Note:** `.env` and `node_modules/` are listed in `.gitignore` so your credentials and dependencies are never committed to GitHub.
 
 ---
 
 ## Running Locally
 
-With your virtual environment activated and `.env` configured, start the Streamlit server:
+Start the Node.js server:
 
 ```bash
-streamlit run app.py
+npm start
 ```
 
-Streamlit will print a local URL (typically `http://localhost:8501`) and open the app in your default browser.
+Or run in watch mode during development:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser.
+
+To run the automated test suite:
+
+```bash
+npm test
+```
 
 ---
 
-## Deployment on Streamlit Community Cloud
+## Deployment
 
-ChatterBox AI is ready for one-click deployment to [Streamlit Community Cloud](https://share.streamlit.io/):
+### Deploying the Node.js App (Render, Railway, Fly.io, etc.)
 
-1. **Push your repository to GitHub** (verify that `.env` is **not** committed).
-2. Sign in to [share.streamlit.io](https://share.streamlit.io/) with your GitHub account and click **Create app**.
-3. Select your repository, branch (e.g., `main`), and set **Main file path** to `app.py`.
-4. Open **Advanced settings → Secrets** (or **App settings → Secrets** after creation) and paste your configuration in TOML format:
+ChatterBox AI runs as a standard Node.js web service (`npm start`, listening on `process.env.PORT`):
 
-   ```toml
-   GEMINI_API_KEY = "your_actual_gemini_api_key_here"
-   GEMINI_MODEL = "gemini-2.5-flash"
-   ```
+1. Connect your GitHub repository (`https://github.com/georgybenoy/chatterbox-ai`) to your Node.js hosting provider.
+2. Set the build command to `npm install` and start command to `npm start`.
+3. Add `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) in your provider's **Environment Variables** settings.
 
-5. Click **Deploy**. `app.py` automatically reads `st.secrets` in the cloud while continuing to support `.env` locally.
+### GitHub Pages Showcase Site
 
----
+Because GitHub Pages serves static HTML/CSS/JS and cannot execute a Node.js server or protect a server-side `GEMINI_API_KEY`, this repository includes a static showcase site in [docs/index.html](docs/index.html) and an automated workflow in [.github/workflows/pages.yml](.github/workflows/pages.yml).
 
-## GitHub Pages Showcase Site
-
-Because GitHub Pages serves static HTML/CSS/JS and cannot execute a Python server or protect a server-side `GEMINI_API_KEY`, this repository includes a static showcase site in [docs/index.html](docs/index.html) and an automated workflow in [.github/workflows/pages.yml](.github/workflows/pages.yml).
-
-1. On GitHub, open your repository's **Settings → Pages**.
+1. On GitHub, open **Settings → Pages**.
 2. Under **Build and deployment → Source**, choose **GitHub Actions** (or **Deploy from a branch** → `main` / `/docs`).
-3. Your showcase site will be published at:
-   `https://georgybenoy.github.io/chatterbox-ai/`
-4. After deploying the live Streamlit backend on Streamlit Community Cloud, replace the `href` on `#live-demo-link` in `docs/index.html` with your `https://<your-app>.streamlit.app` URL so visitors can launch your live demo directly.
+3. Your showcase site will be published at `https://georgybenoy.github.io/chatterbox-ai/`.
+4. Once your Node.js server is deployed, update `#live-demo-link` in `docs/index.html` with your live app URL.
 
 ---
 
 ## Challenges Faced and Solutions
 
-1. **Maintaining Multi-Turn Context Across Streamlit Reruns**
-   - *Challenge*: Streamlit re-executes `app.py` from top to bottom on every user interaction, which makes storing stateful SDK chat objects directly in session state brittle when switching or clearing conversations.
-   - *Solution*: Store structured message lists per conversation in `st.session_state.conversations` and rebuild `types.Content` history dynamically before calling `client.chats.create(...)`. Error entries are flagged (`is_error: True`) so they remain visible in the UI without polluting subsequent Gemini API turns.
+1. **Keeping the Gemini API Key Private in a Web Architecture**
+   - *Challenge*: Calling Gemini directly from frontend JavaScript would expose `GEMINI_API_KEY` to every visitor.
+   - *Solution*: Isolated all `@google/genai` SDK calls inside `server.js` (`POST /api/chat`), while `GET /api/health` exposes only a boolean `configured` status and active model name.
 
-2. **Dual Local & Cloud Configuration Without Local Secret Errors**
-   - *Challenge*: Accessing `st.secrets` raises an exception locally when no `.streamlit/secrets.toml` file exists.
-   - *Solution*: Implemented a `get_config()` helper that checks `os.getenv()` (populated by `load_dotenv()`) first and safely wraps `st.secrets.get()` in a `try/except` block for seamless Streamlit Community Cloud compatibility.
+2. **Node.js `req.on('close')` Timing During SSE Streaming**
+   - *Challenge*: In Node.js/Express, after `express.json()` finishes reading the request body, `req` can emit `'close'` before the SSE response finishes streaming, prematurely skipping `res.end()`.
+   - *Solution*: Switched disconnect detection to `res.on('close', ...)` guarded by `!res.writableEnded`, verified by automated SSE streaming tests.
 
-3. **Streaming UX & Responsive Starter Prompt Cards**
-   - *Challenge*: Streamlit's default `st.button` truncates long text onto a single line with an ellipsis (`...`), and showing a spinner during an entire stream creates visual clutter once text begins appearing.
-   - *Solution*: Applied targeted CSS rules on `.block-container div[data-testid="stButton"] > button` to allow multi-line left-aligned card text, and scoped `st.spinner()` strictly to wait for the first non-empty response chunk before streaming the remaining output.
+3. **Maintaining Multi-Turn Context Across Failed Turns**
+   - *Challenge*: If an API error occurs mid-conversation, leaving a dangling user turn without a model reply breaks alternating `user`/`model` history.
+   - *Solution*: Failed user turns are tagged with `skipHistory: true` on the client and filtered by `buildGeminiHistory()` on the server, preserving error visibility in the UI without corrupting future turns.
 
 ---
 
 ## Future Improvements
 
-- Persistent chat storage using SQLite or browser local storage across page reloads.
-- Model selector dropdown in the sidebar allowing users to switch Gemini models at runtime.
-- File and image upload support leveraging Gemini's multimodal capabilities.
+- Persistent chat storage using SQLite or PostgreSQL across browser sessions.
+- Runtime model switcher in the sidebar.
+- File and image attachment support leveraging Gemini's multimodal capabilities.
 - Export conversations as Markdown or JSON files.
 
 ---

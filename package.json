@@ -1,0 +1,25 @@
+{
+  "name": "chatterbox-ai",
+  "version": "1.0.0",
+  "description": "ChatterBox AI - A modern, beginner-friendly AI chatbot built with Node.js, Express, and the Google Gen AI SDK.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "chatbot",
+    "gemini",
+    "google-genai",
+    "nodejs",
+    "express"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2"
+  }
+}

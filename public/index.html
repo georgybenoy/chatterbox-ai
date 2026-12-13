@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatterBox AI</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Chat controls and session history">
+      <div class="sidebar-brand">
+        <img src="assets/logo.png" alt="ChatterBox AI logo" />
+        <div>
+          <div class="brand-title">ChatterBox AI</div>
+          <div class="brand-sub">AI Assistant</div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
+          ✕
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="new-chat-btn" class="btn btn-primary" type="button">
+          <span aria-hidden="true">＋</span> New Conversation
+        </button>
+        <button id="clear-chat-btn" class="btn btn-secondary" type="button" disabled>
+          <span aria-hidden="true">🗑️</span> Clear Current Chat
+        </button>
+      </div>
+
+      <div id="session-chats-section" class="session-chats-section hidden">
+        <div class="section-label">Session Chats</div>
+        <div id="session-chats-list" class="session-chats-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="section-label">Configuration</div>
+        <div class="status-card">
+          <div class="status-row">
+            <span>Status</span>
+            <span id="status-badge" class="badge badge-warn">● Checking...</span>
+          </div>
+          <div class="status-row">
+            <span>Model</span>
+            <code id="model-badge">gemini-2.5-flash</code>
+          </div>
+          <div class="status-row">
+            <span>Messages</span>
+            <span id="message-count">0</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="mobile-header">
+        <button id="open-sidebar-btn" class="icon-btn" type="button" aria-label="Open menu">
+          ☰
+        </button>
+        <div class="mobile-brand">
+          <img src="assets/logo.png" alt="" />
+          <span>ChatterBox AI</span>
+        </div>
+      </header>
+
+      <main id="chat-viewport" class="chat-viewport">
+        <div class="chat-container">
+          <section id="welcome-screen" class="welcome-screen">
+            <img class="welcome-logo" src="assets/logo.png" alt="ChatterBox AI" />
+            <h1 class="welcome-title">Welcome to ChatterBox AI</h1>
+            <p class="welcome-desc">
+              Friendly, intelligent conversations powered by Gemini. Ask a question, explore a topic, or pick a prompt below to start chatting.
+            </p>
+
+            <div id="missing-key-banner" class="alert-banner hidden" role="alert">
+              <span class="alert-icon" aria-hidden="true">🔑</span>
+              <div>
+                <strong>Gemini API key not found.</strong> ChatterBox AI needs a <code>GEMINI_API_KEY</code> to reply.
+                <ul>
+                  <li>
+                    <strong>Local setup:</strong> Copy <code>.env.example</code> to <code>.env</code> and add your key from
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
+                  </li>
+                  <li>
+                    <strong>Deployment:</strong> Set <code>GEMINI_API_KEY</code> in your Node.js host environment variables.
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div id="starter-grid" class="starter-grid"></div>
+          </section>
+
+          <section id="messages-list" class="messages-list hidden" aria-live="polite"></section>
+        </div>
+      </main>
+
+      <footer class="composer-bar">
+        <div class="chat-container">
+          <div id="input-notice" class="input-notice hidden" role="status"></div>
+          <form id="chat-form" class="composer-form" novalidate>
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="Message ChatterBox AI..."
+              aria-label="Message ChatterBox AI"
+            ></textarea>
+            <button id="send-btn" class="send-btn" type="submit" aria-label="Send message">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19V5" />
+                <path d="M5 12l7-7 7 7" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

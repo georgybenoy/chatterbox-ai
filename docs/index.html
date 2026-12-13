@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChatterBox AI — Streamlit &amp; Gemini Chatbot</title>
-  <meta name="description" content="ChatterBox AI is a clean, beginner-friendly multi-turn AI chatbot built with Python, Streamlit, and the Google Gen AI SDK." />
+  <title>ChatterBox AI — Node.js &amp; Gemini Chatbot</title>
+  <meta name="description" content="ChatterBox AI is a clean, beginner-friendly multi-turn AI chatbot built with Node.js, Express, and the Google Gen AI SDK." />
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <style>
     :root {
@@ -139,7 +139,7 @@
       font-size: 0.95rem;
       font-weight: 600;
       border: 1px solid transparent;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-primary {
@@ -375,19 +375,18 @@
       <div class="container">
         <h1>Friendly, intelligent conversations powered by Gemini.</h1>
         <p>
-          ChatterBox AI is a beginner-friendly Python and Streamlit chatbot using the official Google Gen AI SDK.
-          It supports multi-turn context, streaming replies, session chat switching, and secure environment configuration.
+          ChatterBox AI is a beginner-friendly Node.js and Express chatbot using the official Google Gen AI SDK
+          (<code>@google/genai</code>). It supports multi-turn context, Server-Sent Events streaming, session chat
+          switching, and secure environment configuration.
         </p>
         <div class="cta-row">
-          <!-- Once deployed on Streamlit Community Cloud, replace the href below with your https://<app>.streamlit.app URL -->
+          <!-- Once deployed to a Node.js host (e.g. Render, Railway, or Fly.io), point this link to your live app URL -->
           <a
             id="live-demo-link"
             class="btn btn-primary"
-            href="https://share.streamlit.io/deploy?repository=georgybenoy/chatterbox-ai&branch=main&mainModule=app.py"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#setup"
           >
-            Launch / Deploy Live Demo
+            Run / Deploy Live App
           </a>
           <a
             class="btn btn-secondary"
@@ -399,7 +398,7 @@
           </a>
         </div>
         <p class="cta-note">
-          Live Python execution runs on Streamlit Community Cloud so your <code>GEMINI_API_KEY</code> stays safely in server-side Secrets.
+          The Express backend keeps your <code>GEMINI_API_KEY</code> on the server while streaming responses to the browser UI.
         </p>
       </div>
     </section>
@@ -411,12 +410,12 @@
             <div class="window-dots" aria-hidden="true">
               <span></span><span></span><span></span>
             </div>
-            <span>ChatterBox AI — Streamlit Interface</span>
+            <span>ChatterBox AI — Node.js Web Interface</span>
             <span>gemini-2.5-flash</span>
           </div>
           <img
             src="assets/screenshot-welcome.png"
-            alt="ChatterBox AI dark-themed welcome interface showing sidebar controls, starter prompts, and bottom chat input"
+            alt="ChatterBox AI dark-themed web interface showing sidebar controls, starter prompts, and bottom composer"
           />
         </div>
       </div>
@@ -426,24 +425,24 @@
       <div class="container">
         <h2>Built for clarity and real conversations</h2>
         <p class="section-lead">
-          Clean Python architecture without hardcoded keys or mock responses.
+          Clean Node.js architecture without hardcoded keys or mock responses.
         </p>
         <div class="grid-2">
           <article class="card">
             <h3>Multi-Turn Context</h3>
-            <p>Reconstructs conversation history with <code>types.Content</code> and <code>client.chats.create()</code> so follow-up questions preserve context across Streamlit reruns.</p>
+            <p>Forwards clean conversation history to <code>ai.chats.create()</code> so follow-up questions preserve context across turns.</p>
           </article>
           <article class="card">
-            <h3>Streaming Replies</h3>
-            <p>Shows a thinking indicator until the first response chunk arrives, then streams formatted Markdown directly into the chat feed.</p>
+            <h3>SSE Streaming Replies</h3>
+            <p>Shows a loading spinner while waiting for the first token, then streams formatted Markdown over Server-Sent Events.</p>
           </article>
           <article class="card">
             <h3>Session Chat Controls</h3>
-            <p>Start new conversations, switch between active session chats, or clear the current thread back to the welcome screen from the sidebar.</p>
+            <p>Start new conversations, switch between active session chats, or clear the current thread back to the welcome screen.</p>
           </article>
           <article class="card">
-            <h3>Local &amp; Cloud Ready</h3>
-            <p>Reads <code>GEMINI_API_KEY</code> and <code>GEMINI_MODEL</code> from <code>.env</code> locally and falls back cleanly to <code>st.secrets</code> on Streamlit Community Cloud.</p>
+            <h3>Secure Configuration</h3>
+            <p>Loads <code>GEMINI_API_KEY</code> and <code>GEMINI_MODEL</code> on the server via <code>dotenv</code> so keys never reach browser code.</p>
           </article>
         </div>
       </div>
@@ -451,18 +450,18 @@
 
     <section id="setup" class="section">
       <div class="container">
-        <h2>Run locally or deploy your own instance</h2>
+        <h2>Run locally or deploy to any Node.js host</h2>
         <p class="section-lead">
-          Get ChatterBox AI running in three steps with Python 3.10+ and a Google AI Studio key.
+          Get ChatterBox AI running in three steps with Node.js 18+ and a Google AI Studio key.
         </p>
         <div class="steps">
           <div class="card">
             <div class="step-num">1</div>
             <h3>Install</h3>
-            <p>Clone the repository, activate a virtual environment, and install dependencies.</p>
+            <p>Clone the repository and install Node.js dependencies.</p>
             <pre><code>git clone https://github.com/georgybenoy/chatterbox-ai.git
 cd chatterbox-ai
-pip install -r requirements.txt</code></pre>
+npm install</code></pre>
           </div>
           <div class="card">
             <div class="step-num">2</div>
@@ -473,9 +472,9 @@ GEMINI_MODEL=gemini-2.5-flash</code></pre>
           </div>
           <div class="card">
             <div class="step-num">3</div>
-            <h3>Launch App</h3>
-            <p>Start the Streamlit server locally or deploy <code>app.py</code> with Secrets.</p>
-            <pre><code>streamlit run app.py</code></pre>
+            <h3>Start Server</h3>
+            <p>Launch the Express server locally or deploy to Render / Railway / Fly.io.</p>
+            <pre><code>npm start</code></pre>
           </div>
         </div>
       </div>
