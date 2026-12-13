@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ApiError } from '@google/genai';
-import { buildGeminiHistory, createApp, formatApiError } from '../server.js';
+import defaultApp, { buildGeminiHistory, createApp, formatApiError } from '../server.js';
 
 async function startTestServer(options) {
   const app = createApp(options);
@@ -166,4 +166,8 @@ test('POST /api/chat emits SSE error event when Gemini API fails', async () => {
   } finally {
     server.close();
   }
+});
+
+test('server.js exports a default Express app handler for serverless hosts like Vercel', () => {
+  assert.equal(typeof defaultApp, 'function');
 });

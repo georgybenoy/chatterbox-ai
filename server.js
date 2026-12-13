@@ -192,14 +192,19 @@ export function createApp({
   return app;
 }
 
+const app = createApp();
+
 const isMainModule =
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
+  !process.env.VERCEL &&
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(__filename);
 
 if (isMainModule) {
   const { port, model, apiKey } = getConfig();
-  const app = createApp();
   app.listen(port, () => {
     const statusLabel = apiKey ? 'configured' : 'missing GEMINI_API_KEY';
     console.log(`ChatterBox AI running at http://localhost:${port} (model: ${model}, API key: ${statusLabel})`);
   });
 }
+
+export default app;
