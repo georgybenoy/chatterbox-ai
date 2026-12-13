@@ -19,6 +19,21 @@ const STARTER_PROMPTS = [
   },
 ];
 
+const SPARK_SVG = `
+  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <path
+      d="M16 3C18.1 11.1 20.9 13.9 29 16C20.9 18.1 18.1 20.9 16 29C13.9 20.9 11.1 18.1 3 16C11.1 13.9 13.9 11.1 16 3Z"
+      fill="url(#msgSparkGrad)"
+    />
+    <defs>
+      <linearGradient id="msgSparkGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#F6FF8A" />
+        <stop offset="1" stop-color="#B8D922" />
+      </linearGradient>
+    </defs>
+  </svg>
+`;
+
 const state = {
   conversations: {},
   activeChatId: null,
@@ -34,10 +49,13 @@ const els = {
   closeSidebarBtn: document.getElementById('close-sidebar-btn'),
   newChatBtn: document.getElementById('new-chat-btn'),
   clearChatBtn: document.getElementById('clear-chat-btn'),
+  quickNewChatBtn: document.getElementById('quick-new-chat-btn'),
+  quickClearChatBtn: document.getElementById('quick-clear-chat-btn'),
   sessionChatsSection: document.getElementById('session-chats-section'),
   sessionChatsList: document.getElementById('session-chats-list'),
   statusBadge: document.getElementById('status-badge'),
   modelBadge: document.getElementById('model-badge'),
+  headerModelTag: document.getElementById('header-model-tag'),
   messageCount: document.getElementById('message-count'),
   chatViewport: document.getElementById('chat-viewport'),
   welcomeScreen: document.getElementById('welcome-screen'),
@@ -101,6 +119,13 @@ function getActiveConversation() {
 function deriveChatTitle(prompt) {
   const cleaned = prompt.trim().replace(/\s+/g, ' ');
   return cleaned.length <= 34 ? cleaned : `${cleaned.slice(0, 31).trimEnd()}...`;
+}
+
+function formatModelTag(modelName) {
+  return modelName
+    .replace(/^gemini-/i, '')
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
 function escapeHtml(text) {
@@ -196,11 +221,38 @@ function toggleSidebar(open) {
   els.backdrop.classList.toggle('open', open);
 }
 
+function startNewConversation() {
+  const active = getActiveConversation();
+  if (active.messages.length === 0) {
+    toggleSidebar(false);
+    return;
+  }
+  const fresh = createConversationRecord();
+  state.conversations[fresh.id] = fresh;
+  state.activeChatId = fresh.id;
+  saveSessionState();
+  showInputNotice('');
+  toggleSidebar(false);
+  renderAll();
+}
+
+function clearActiveConversation() {
+  const active = getActiveConversation();
+  active.messages = [];
+  active.title = 'New Chat';
+  saveSessionState();
+  showInputNotice('');
+  toggleSidebar(false);
+  renderAll();
+}
+
 function renderSidebar() {
   const active = getActiveConversation();
   const hasMessages = active.messages.length > 0;
   els.clearChatBtn.disabled = !hasMessages || state.isGenerating;
+  els.quickClearChatBtn.disabled = !hasMessages || state.isGenerating;
   els.newChatBtn.disabled = state.isGenerating;
+  els.quickNewChatBtn.disabled = state.isGenerating;
 
   const chats = Object.values(state.conversations).reverse();
   const visibleChats = chats.filter((c) => c.messages.length > 0);
@@ -237,37 +289,43 @@ function renderSidebar() {
   }
 
   els.modelBadge.textContent = state.model;
+  els.headerModelTag.textContent = formatModelTag(state.model);
   els.messageCount.textContent = String(active.messages.filter((m) => !m.isError).length);
 }
 
 function createMessageElement(msg) {
-  const row = document.createElement('div');
-  row.className = `message-row ${msg.role}${msg.isError ? ' error' : ''}`;
-
-  const avatar = document.createElement('div');
-  avatar.className = 'avatar';
-  if (msg.role === 'assistant') {
-    const img = document.createElement('img');
-    img.src = 'assets/logo.png';
-    img.alt = 'ChatterBox AI';
-    avatar.appendChild(img);
-  } else {
-    avatar.textContent = '🧑';
+  if (msg.role === 'user') {
+    const wrap = document.createElement('div');
+    wrap.className = 'message-user-wrap';
+    const bubble = document.createElement('div');
+    bubble.className = 'message-user-bubble';
+    bubble.innerHTML = escapeHtml(msg.content).replace(/\n/g, '<br>');
+    wrap.appendChild(bubble);
+    return { row: wrap, body: bubble };
   }
+
+  const block = document.createElement('div');
+  block.className = `message-assistant-block${msg.isError ? ' error' : ''}`;
+
+  const identity = document.createElement('div');
+  identity.className = 'assistant-identity';
+  identity.innerHTML = `
+    <span class="assistant-spark">${SPARK_SVG}</span>
+    <span class="assistant-name">ChatterBox</span>
+    <span class="assistant-tier-pill">${escapeHtml(formatModelTag(state.model))}</span>
+  `;
 
   const body = document.createElement('div');
   body.className = 'message-body';
   if (msg.isThinking) {
     body.innerHTML =
-      '<div class="thinking-indicator"><span class="spinner-ring"></span><span>ChatterBox AI is thinking...</span></div>';
-  } else if (msg.role === 'user') {
-    body.innerHTML = `<p>${escapeHtml(msg.content).replace(/\n/g, '<br>')}</p>`;
+      '<div class="thinking-indicator"><span class="spinner-ring"></span><span>Listening &amp; thinking...</span></div>';
   } else {
     body.innerHTML = renderMarkdown(msg.content);
   }
 
-  row.append(avatar, body);
-  return { row, body };
+  block.append(identity, body);
+  return { row: block, body };
 }
 
 function renderMainArea() {
@@ -429,30 +487,10 @@ async function init() {
   renderAll();
 }
 
-els.newChatBtn.addEventListener('click', () => {
-  const active = getActiveConversation();
-  if (active.messages.length === 0) {
-    toggleSidebar(false);
-    return;
-  }
-  const fresh = createConversationRecord();
-  state.conversations[fresh.id] = fresh;
-  state.activeChatId = fresh.id;
-  saveSessionState();
-  showInputNotice('');
-  toggleSidebar(false);
-  renderAll();
-});
-
-els.clearChatBtn.addEventListener('click', () => {
-  const active = getActiveConversation();
-  active.messages = [];
-  active.title = 'New Chat';
-  saveSessionState();
-  showInputNotice('');
-  toggleSidebar(false);
-  renderAll();
-});
+els.newChatBtn.addEventListener('click', startNewConversation);
+els.quickNewChatBtn.addEventListener('click', startNewConversation);
+els.clearChatBtn.addEventListener('click', clearActiveConversation);
+els.quickClearChatBtn.addEventListener('click', clearActiveConversation);
 
 els.openSidebarBtn.addEventListener('click', () => toggleSidebar(true));
 els.closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));
@@ -460,7 +498,7 @@ els.backdrop.addEventListener('click', () => toggleSidebar(false));
 
 els.chatInput.addEventListener('input', () => {
   els.chatInput.style.height = 'auto';
-  els.chatInput.style.height = `${Math.min(els.chatInput.scrollHeight, 160)}px`;
+  els.chatInput.style.height = `${Math.min(els.chatInput.scrollHeight, 150)}px`;
 });
 
 els.chatInput.addEventListener('keydown', (e) => {
