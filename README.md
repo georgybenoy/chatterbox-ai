@@ -59,8 +59,9 @@ chatterbox-ai/
 │   ├── logo.png             # ChatterBox AI application icon
 │   └── screenshot-welcome.png
 ├── docs/
-│   ├── assets/              # Static assets for the GitHub Pages showcase
-│   └── index.html           # GitHub Pages showcase landing page
+│   ├── index.html           # GitHub Pages live BYOK chatbot UI
+│   ├── styles.css           # Dark theme & responsive styles
+│   └── app.js               # Browser Gemini SSE client & session state
 ├── public/
 │   ├── assets/
 │   │   └── logo.png
@@ -170,14 +171,12 @@ ChatterBox AI runs as a standard Node.js web service (`npm start`, listening on 
 2. Set the build command to `npm install` and start command to `npm start`.
 3. Add `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) in your provider's **Environment Variables** settings.
 
-### GitHub Pages Showcase Site
+### GitHub Pages Live Chatbot (BYOK)
 
-Because GitHub Pages serves static HTML/CSS/JS and cannot execute a Node.js server or protect a server-side `GEMINI_API_KEY`, this repository includes a static showcase site in [docs/index.html](docs/index.html) and an automated workflow in [.github/workflows/pages.yml](.github/workflows/pages.yml).
+The `docs/` folder hosts the full **ChatterBox AI** interface directly on GitHub Pages at **https://georgybenoy.github.io/chatterbox-ai/** via [.github/workflows/pages.yml](.github/workflows/pages.yml):
 
-1. On GitHub, open **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions** (or **Deploy from a branch** → `main` / `/docs`).
-3. Your showcase site will be published at `https://georgybenoy.github.io/chatterbox-ai/`.
-4. Once your Node.js server is deployed, update `#live-demo-link` in `docs/index.html` with your live app URL.
+- Because GitHub Pages serves static files, it automatically switches to **browser (BYOK) mode**: visitors paste their own Gemini API key into the masked input (saved only in `sessionStorage` for that tab) and chat directly via the Gemini REST streaming endpoint.
+- When running locally with `npm start` (or on a Node.js host), the app detects `/api/health` and routes requests through `server.js` using your server-side `GEMINI_API_KEY`.
 
 ---
 

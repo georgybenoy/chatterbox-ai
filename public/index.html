@@ -52,9 +52,19 @@
       </div>
 
       <div class="sidebar-footer">
+        <div id="browser-model-row" class="browser-model-row hidden">
+          <label for="model-select">Model</label>
+          <select id="model-select" aria-label="Select Gemini model">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-flash-latest">gemini-flash-latest</option>
+            <option value="gemini-pro-latest">gemini-pro-latest</option>
+          </select>
+        </div>
         <div class="status-line">
           <span id="status-badge" class="badge badge-warn">Checking...</span>
           <code id="model-badge">gemini-3.5-flash-lite</code>
+          <button id="clear-key-btn" class="text-link-btn hidden" type="button">Remove key</button>
         </div>
       </div>
     </aside>
@@ -102,6 +112,24 @@
                 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>, then restart the server.
               </div>
             </div>
+
+            <form id="byok-form" class="byok-card hidden" novalidate>
+              <div class="byok-row">
+                <input
+                  id="byok-input"
+                  type="password"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Paste your Gemini API key to start..."
+                  aria-label="Gemini API key"
+                />
+                <button id="byok-save-btn" class="byok-btn" type="submit">Connect</button>
+              </div>
+              <p id="byok-help" class="byok-help">
+                Saved only in this browser tab's session storage. Get a free key at
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
+              </p>
+            </form>
 
             <div id="starter-grid" class="starter-pills"></div>
           </section>

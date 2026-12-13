@@ -4,417 +4,161 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChatterBox AI</title>
-  <meta name="description" content="ChatterBox AI — a Node.js, Express, and Gemini chatbot web app." />
   <link
     rel="icon"
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141513'/%3E%3Cpath d='M32 12c2.8 11.2 8.8 17.2 20 20-11.2 2.8-17.2 8.8-20 20-2.8-11.2-8.8-17.2-20-20 11.2-2.8 17.2-8.8 20-20Z' fill='%23D9F53B'/%3E%3C/svg%3E"
   />
-  <style>
-    :root {
-      --bg: #141513;
-      --surface: #20221e;
-      --surface-hover: #272924;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f4f5f0;
-      --muted: #9a9d94;
-      --lime: #d9f53b;
-      --lime-bright: #e6ff57;
-      --lime-border: rgba(201, 232, 48, 0.44);
-      --max-width: 980px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      width: 100%;
-      max-width: var(--max-width);
-      margin: 0 auto;
-      padding: 0 1.5rem;
-    }
-
-    .topbar {
-      border-bottom: 1px solid var(--border);
-      background: rgba(20, 21, 19, 0.9);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 60px;
-      gap: 1rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      font-weight: 700;
-      font-size: 1rem;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .brand svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: 1.35rem;
-      font-size: 0.9rem;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .nav a:hover {
-      color: var(--text);
-    }
-
-    .hero {
-      padding: 4rem 0 2.75rem;
-    }
-
-    .hero h1 {
-      margin: 0 0 0.85rem;
-      font-size: clamp(2rem, 4.2vw, 3rem);
-      line-height: 1.12;
-      letter-spacing: -0.025em;
-      max-width: 18ch;
-      color: var(--text);
-    }
-
-    .hero p {
-      margin: 0 0 1.75rem;
-      font-size: 1.05rem;
-      color: var(--muted);
-      max-width: 58ch;
-    }
-
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: center;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.72rem 1.3rem;
-      border-radius: 999px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .btn-primary {
-      background: var(--lime);
-      color: #141513;
-    }
-
-    .btn-primary:hover {
-      background: var(--lime-bright);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--lime-border);
-      background: var(--surface-hover);
-    }
-
-    .cta-note {
-      margin-top: 0.9rem;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .cta-note code {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 0.12rem 0.38rem;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      color: var(--lime);
-    }
-
-    .preview-section {
-      padding: 0.75rem 0 3.5rem;
-    }
-
-    .window-frame {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
-    }
-
-    .window-frame img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .section {
-      padding: 2.75rem 0;
-      border-top: 1px solid var(--border);
-    }
-
-    .section h2 {
-      margin: 0 0 1.4rem;
-      font-size: 1.45rem;
-      letter-spacing: -0.02em;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem 1.35rem;
-      min-width: 0;
-    }
-
-    .card h3 {
-      margin: 0 0 0.4rem;
-      font-size: 1rem;
-      color: var(--text);
-    }
-
-    .card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    pre {
-      margin: 0.75rem 0 0;
-      padding: 0.8rem 0.95rem;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      overflow-x: auto;
-      font-size: 0.82rem;
-      color: var(--text);
-    }
-
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 1.75rem 0 2.25rem;
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 1rem;
-      align-items: center;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 1.25rem;
-    }
-
-    .footer-links a:hover {
-      color: var(--text);
-    }
-
-    @media (max-width: 780px) {
-      .hero {
-        padding: 2.75rem 0 1.75rem;
-      }
-      .grid-2,
-      .steps {
-        grid-template-columns: 1fr;
-      }
-      .nav {
-        gap: 0.85rem;
-        font-size: 0.84rem;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .container {
-        padding: 0 1rem;
-      }
-      .topbar-inner {
-        height: auto;
-        min-height: 54px;
-        padding: 0.55rem 0;
-        flex-wrap: wrap;
-      }
-      .nav {
-        gap: 0.75rem;
-        font-size: 0.82rem;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#top">
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <path d="M16 3C18.1 11.1 20.9 13.9 29 16C20.9 18.1 18.1 20.9 16 29C13.9 20.9 11.1 18.1 3 16C11.1 13.9 13.9 11.1 16 3Z" fill="#D9F53B" />
-        </svg>
-        <span>ChatterBox AI</span>
-      </a>
-      <nav class="nav" aria-label="Primary navigation">
-        <a href="#preview">Preview</a>
-        <a href="#features">Features</a>
-        <a href="#setup">Setup</a>
-        <a href="https://github.com/georgybenoy/chatterbox-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </nav>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Chat controls and session history">
+      <div class="sidebar-brand">
+        <div class="spark-badge" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path
+              d="M16 3C18.1 11.1 20.9 13.9 29 16C20.9 18.1 18.1 20.9 16 29C13.9 20.9 11.1 18.1 3 16C11.1 13.9 13.9 11.1 16 3Z"
+              fill="url(#sparkGradSidebar)"
+            />
+            <defs>
+              <linearGradient id="sparkGradSidebar" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F2FF7A" />
+                <stop offset="1" stop-color="#B8D922" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-title">ChatterBox AI</div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
+          ✕
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="new-chat-btn" class="btn btn-primary" type="button">
+          New chat
+        </button>
+        <button id="clear-chat-btn" class="btn btn-secondary" type="button" disabled>
+          Clear chat
+        </button>
+      </div>
+
+      <div id="session-chats-section" class="session-chats-section hidden">
+        <div class="section-label">History</div>
+        <div id="session-chats-list" class="session-chats-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="browser-model-row" class="browser-model-row hidden">
+          <label for="model-select">Model</label>
+          <select id="model-select" aria-label="Select Gemini model">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-flash-latest">gemini-flash-latest</option>
+            <option value="gemini-pro-latest">gemini-pro-latest</option>
+          </select>
+        </div>
+        <div class="status-line">
+          <span id="status-badge" class="badge badge-warn">Checking...</span>
+          <code id="model-badge">gemini-3.5-flash-lite</code>
+          <button id="clear-key-btn" class="text-link-btn hidden" type="button">Remove key</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="top-header">
+        <button id="open-sidebar-btn" class="icon-btn mobile-only-flex" type="button" aria-label="Open menu">
+          ☰
+        </button>
+        <div class="model-pill" aria-label="Active model">
+          <span>ChatterBox</span>
+          <span id="header-model-tag" class="model-pill-tag">3.5 Flash Lite</span>
+        </div>
+        <div class="header-spacer"></div>
+      </header>
+
+      <main id="chat-viewport" class="chat-viewport">
+        <div class="chat-container">
+          <section id="welcome-screen" class="welcome-screen">
+            <div class="aura-stage" aria-hidden="true">
+              <div class="aura-glow"></div>
+              <svg class="hero-spark" viewBox="0 0 80 80" fill="none">
+                <path
+                  d="M40 8C44.8 27.2 52.8 35.2 72 40C52.8 44.8 44.8 52.8 40 72C35.2 52.8 27.2 44.8 8 40C27.2 35.2 35.2 27.2 40 8Z"
+                  fill="url(#heroSparkGrad)"
+                />
+                <defs>
+                  <linearGradient id="heroSparkGrad" x1="16" y1="12" x2="64" y2="68" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#F6FF8A" />
+                    <stop offset="0.55" stop-color="#D9F53B" />
+                    <stop offset="1" stop-color="#9EB81B" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+
+            <h1 class="welcome-title">What are you working on?</h1>
+            <p class="welcome-desc">
+              Ask a question, paste code to debug, or pick a prompt below.
+            </p>
+
+            <div id="missing-key-banner" class="alert-banner hidden" role="alert">
+              <div>
+                <strong>API key missing.</strong> Set <code>GEMINI_API_KEY</code> in <code>.env</code> (copied from <code>.env.example</code>) using a key from
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>, then restart the server.
+              </div>
+            </div>
+
+            <form id="byok-form" class="byok-card hidden" novalidate>
+              <div class="byok-row">
+                <input
+                  id="byok-input"
+                  type="password"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Paste your Gemini API key to start..."
+                  aria-label="Gemini API key"
+                />
+                <button id="byok-save-btn" class="byok-btn" type="submit">Connect</button>
+              </div>
+              <p id="byok-help" class="byok-help">
+                Saved only in this browser tab's session storage. Get a free key at
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
+              </p>
+            </form>
+
+            <div id="starter-grid" class="starter-pills"></div>
+          </section>
+
+          <section id="messages-list" class="messages-list hidden" aria-live="polite"></section>
+        </div>
+      </main>
+
+      <footer class="composer-bar">
+        <div class="chat-container">
+          <div id="input-notice" class="input-notice hidden" role="status"></div>
+          <form id="chat-form" class="composer-card" novalidate>
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="Ask anything..."
+              aria-label="Ask anything"
+            ></textarea>
+            <button id="send-btn" class="send-btn" type="submit" aria-label="Send message">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.4 3.4a1 1 0 0 0-1.05-.21l-17 6.5a1 1 0 0 0 .06 1.88l6.95 2.32 2.32 6.95a1 1 0 0 0 .94.68h.03a1 1 0 0 0 .92-.63l6.5-17a1 1 0 0 0-.67-1.49Z" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </footer>
     </div>
-  </header>
+  </div>
 
-  <main id="top">
-    <section class="hero">
-      <div class="container">
-        <h1>ChatterBox AI</h1>
-        <p>
-          A Node.js and Express chatbot powered by the Google Gen AI SDK (<code>@google/genai</code>). Streams multi-turn Gemini responses over Server-Sent Events while keeping your API key on the server.
-        </p>
-        <div class="cta-row">
-          <a id="live-demo-link" class="btn btn-primary" href="#setup">Run locally</a>
-          <a
-            class="btn btn-secondary"
-            href="https://github.com/georgybenoy/chatterbox-ai"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub repository
-          </a>
-        </div>
-        <p class="cta-note">
-          Requires Node.js 18+ and a <code>GEMINI_API_KEY</code> in <code>.env</code>.
-        </p>
-      </div>
-    </section>
-
-    <section id="preview" class="preview-section">
-      <div class="container">
-        <div class="window-frame">
-          <img
-            src="assets/screenshot-welcome.png"
-            alt="ChatterBox AI web interface"
-          />
-        </div>
-      </div>
-    </section>
-
-    <section id="features" class="section">
-      <div class="container">
-        <h2>What it does</h2>
-        <div class="grid-2">
-          <article class="card">
-            <h3>Multi-turn history</h3>
-            <p>Sends sanitized conversation turns to <code>ai.chats.create()</code> so follow-up questions keep context.</p>
-          </article>
-          <article class="card">
-            <h3>SSE streaming</h3>
-            <p>Streams Markdown responses token-by-token from <code>POST /api/chat</code> with a loading state until output begins.</p>
-          </article>
-          <article class="card">
-            <h3>Session threads</h3>
-            <p>Create, switch, and clear conversations within your active browser session.</p>
-          </article>
-          <article class="card">
-            <h3>Server-side secrets</h3>
-            <p>Reads <code>GEMINI_API_KEY</code> and <code>GEMINI_MODEL</code> via <code>dotenv</code> on the Express server, never in frontend code.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="setup" class="section">
-      <div class="container">
-        <h2>Run locally</h2>
-        <div class="steps">
-          <div class="card">
-            <h3>Clone and install</h3>
-            <p>Install dependencies with npm.</p>
-            <pre><code>git clone https://github.com/georgybenoy/chatterbox-ai.git
-cd chatterbox-ai
-npm install</code></pre>
-          </div>
-          <div class="card">
-            <h3>Configure .env</h3>
-            <p>Copy <code>.env.example</code> to <code>.env</code> and add your key.</p>
-            <pre><code>GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-3.5-flash-lite</code></pre>
-          </div>
-          <div class="card">
-            <h3>Start server</h3>
-            <p>Launch Express on port 3000.</p>
-            <pre><code>npm start</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container footer-inner">
-      <span>ChatterBox AI &mdash; MIT License</span>
-      <div class="footer-links">
-        <a href="https://github.com/georgybenoy/chatterbox-ai/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a>
-        <a href="https://github.com/georgybenoy/chatterbox-ai/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
-      </div>
-    </div>
-  </footer>
+  <script src="app.js"></script>
 </body>
 </html>

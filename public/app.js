@@ -1,4 +1,12 @@
 const STORAGE_KEY = 'chatterbox_ai_session_v1';
+const BYOK_STORAGE_KEY = 'chatterbox_ai_browser_key_v1';
+const BYOK_MODEL_KEY = 'chatterbox_ai_browser_model_v1';
+
+const SYSTEM_INSTRUCTION =
+  'You are ChatterBox AI, a friendly, intelligent, and helpful AI assistant. ' +
+  'You communicate naturally, explain complicated topics simply, help users ' +
+  'solve problems, and maintain context throughout conversations. ' +
+  'Keep answers clear, useful, and conversational.';
 
 const STARTER_PROMPTS = [
   {
@@ -35,10 +43,12 @@ const SPARK_SVG = `
 `;
 
 const state = {
+  mode: 'server', // 'server' (Node.js backend) or 'browser' (static GitHub Pages BYOK)
   conversations: {},
   activeChatId: null,
   configured: false,
   model: 'gemini-3.5-flash-lite',
+  browserApiKey: '',
   isGenerating: false,
 };
 
@@ -51,12 +61,17 @@ const els = {
   clearChatBtn: document.getElementById('clear-chat-btn'),
   sessionChatsSection: document.getElementById('session-chats-section'),
   sessionChatsList: document.getElementById('session-chats-list'),
+  browserModelRow: document.getElementById('browser-model-row'),
+  modelSelect: document.getElementById('model-select'),
+  clearKeyBtn: document.getElementById('clear-key-btn'),
   statusBadge: document.getElementById('status-badge'),
   modelBadge: document.getElementById('model-badge'),
   headerModelTag: document.getElementById('header-model-tag'),
   chatViewport: document.getElementById('chat-viewport'),
   welcomeScreen: document.getElementById('welcome-screen'),
   missingKeyBanner: document.getElementById('missing-key-banner'),
+  byokForm: document.getElementById('byok-form'),
+  byokInput: document.getElementById('byok-input'),
   starterGrid: document.getElementById('starter-grid'),
   messagesList: document.getElementById('messages-list'),
   inputNotice: document.getElementById('input-notice'),
@@ -107,6 +122,32 @@ function loadSessionState() {
   const first = createConversationRecord();
   state.conversations = { [first.id]: first };
   state.activeChatId = first.id;
+}
+
+function loadBrowserCredentials() {
+  try {
+    state.browserApiKey = (sessionStorage.getItem(BYOK_STORAGE_KEY) || '').trim();
+    const savedModel = (sessionStorage.getItem(BYOK_MODEL_KEY) || '').trim();
+    if (savedModel) {
+      state.model = savedModel;
+    }
+  } catch {
+    state.browserApiKey = '';
+  }
+}
+
+function saveBrowserApiKey(key) {
+  state.browserApiKey = key.trim();
+  state.configured = Boolean(state.browserApiKey);
+  try {
+    if (state.browserApiKey) {
+      sessionStorage.setItem(BYOK_STORAGE_KEY, state.browserApiKey);
+    } else {
+      sessionStorage.removeItem(BYOK_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 function getActiveConversation() {
@@ -275,6 +316,15 @@ function renderSidebar() {
     els.sessionChatsSection.classList.add('hidden');
   }
 
+  const isBrowserMode = state.mode === 'browser';
+  els.browserModelRow.classList.toggle('hidden', !isBrowserMode);
+  els.clearKeyBtn.classList.toggle('hidden', !(isBrowserMode && state.configured));
+  els.modelBadge.classList.toggle('hidden', isBrowserMode);
+  if (isBrowserMode) {
+    els.modelSelect.value = state.model;
+    els.modelSelect.disabled = state.isGenerating;
+  }
+
   if (state.configured) {
     els.statusBadge.textContent = 'Connected';
     els.statusBadge.className = 'badge badge-ok';
@@ -325,8 +375,10 @@ function createMessageElement(msg) {
 function renderMainArea() {
   const active = getActiveConversation();
   const hasMessages = active.messages.length > 0;
+  const isBrowserMode = state.mode === 'browser';
 
-  els.missingKeyBanner.classList.toggle('hidden', state.configured);
+  els.missingKeyBanner.classList.toggle('hidden', isBrowserMode || state.configured);
+  els.byokForm.classList.toggle('hidden', !isBrowserMode || state.configured);
   els.chatInput.disabled = !state.configured || state.isGenerating;
   els.sendBtn.disabled = !state.configured || state.isGenerating;
 
@@ -342,10 +394,12 @@ function renderMainArea() {
   }
 
   if (!hasMessages) {
+    els.starterGrid.before(els.byokForm);
     els.welcomeScreen.classList.remove('hidden');
     els.messagesList.classList.add('hidden');
     els.messagesList.innerHTML = '';
   } else {
+    els.messagesList.before(els.byokForm);
     els.welcomeScreen.classList.add('hidden');
     els.messagesList.classList.remove('hidden');
     els.messagesList.innerHTML = '';
@@ -359,6 +413,141 @@ function renderMainArea() {
 function renderAll() {
   renderSidebar();
   renderMainArea();
+}
+
+function formatBrowserApiError(status, modelName) {
+  if (status === 400 || status === 401 || status === 403) {
+    return 'Authentication failed. Check that your Gemini API key is valid and has Gemini API access.';
+  }
+  if (status === 404) {
+    return `The model "${modelName}" is unavailable for this key. Try switching models in the sidebar.`;
+  }
+  if (status === 429) {
+    return 'Rate limit or quota reached for the Gemini API. Please wait a moment and try again.';
+  }
+  if (status >= 500) {
+    return 'The Gemini API is temporarily unavailable. Please try again in a moment.';
+  }
+  return 'Could not reach the Gemini API. Check your internet connection and try again.';
+}
+
+async function streamViaServer(cleaned, priorHistory, onChunk) {
+  const response = await fetch('./api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: cleaned, history: priorHistory }),
+  });
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    throw new Error(payload.error || 'Failed to connect to ChatterBox AI server.');
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let streamError = '';
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) {
+      break;
+    }
+    buffer += decoder.decode(value, { stream: true });
+    const events = buffer.split('\n\n');
+    buffer = events.pop() || '';
+
+    for (const evt of events) {
+      const line = evt.split('\n').find((l) => l.startsWith('data: '));
+      if (!line) {
+        continue;
+      }
+      const data = JSON.parse(line.slice(6));
+      if (data.type === 'chunk' && data.text) {
+        onChunk(data.text);
+      } else if (data.type === 'error') {
+        streamError = data.message || 'An API error occurred.';
+      }
+    }
+  }
+
+  if (streamError) {
+    throw new Error(streamError);
+  }
+}
+
+async function streamViaGeminiRest(cleaned, priorHistory, onChunk) {
+  const contents = [];
+  for (const msg of priorHistory) {
+    if (!msg || msg.isError || msg.skipHistory) {
+      continue;
+    }
+    const text = typeof msg.content === 'string' ? msg.content.trim() : '';
+    if (!text) {
+      continue;
+    }
+    contents.push({
+      role: msg.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text }],
+    });
+  }
+  contents.push({ role: 'user', parts: [{ text: cleaned }] });
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    state.model
+  )}:streamGenerateContent?alt=sse`;
+
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': state.browserApiKey,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+        contents,
+      }),
+    });
+  } catch {
+    throw new Error('Could not reach the Gemini API. Check your internet connection and try again.');
+  }
+
+  if (!response.ok) {
+    throw new Error(formatBrowserApiError(response.status, state.model));
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) {
+      break;
+    }
+    buffer += decoder.decode(value, { stream: true });
+    const events = buffer.split(/\r?\n\r?\n/);
+    buffer = events.pop() || '';
+
+    for (const evt of events) {
+      const line = evt.split(/\r?\n/).find((l) => l.startsWith('data: '));
+      if (!line) {
+        continue;
+      }
+      const data = JSON.parse(line.slice(6));
+      if (data.error) {
+        throw new Error(formatBrowserApiError(data.error.code || 500, state.model));
+      }
+      const parts = data.candidates?.[0]?.content?.parts || [];
+      for (const part of parts) {
+        if (!part.thought && part.text) {
+          onChunk(part.text);
+        }
+      }
+    }
+  }
 }
 
 async function sendPrompt(rawPrompt) {
@@ -392,54 +581,18 @@ async function sendPrompt(rawPrompt) {
   els.messagesList.appendChild(assistantRow);
   els.chatViewport.scrollTop = els.chatViewport.scrollHeight;
 
+  let accumulated = '';
+  const appendChunk = (chunkText) => {
+    accumulated += chunkText;
+    assistantBody.innerHTML = renderMarkdown(accumulated);
+    els.chatViewport.scrollTop = els.chatViewport.scrollHeight;
+  };
+
   try {
-    const response = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: cleaned,
-        history: priorHistory,
-      }),
-    });
-
-    if (!response.ok) {
-      const payload = await response.json().catch(() => ({}));
-      throw new Error(payload.error || 'Failed to connect to ChatterBox AI server.');
-    }
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-    let accumulated = '';
-    let streamError = '';
-
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) {
-        break;
-      }
-      buffer += decoder.decode(value, { stream: true });
-      const events = buffer.split('\n\n');
-      buffer = events.pop() || '';
-
-      for (const evt of events) {
-        const line = evt.split('\n').find((l) => l.startsWith('data: '));
-        if (!line) {
-          continue;
-        }
-        const data = JSON.parse(line.slice(6));
-        if (data.type === 'chunk' && data.text) {
-          accumulated += data.text;
-          assistantBody.innerHTML = renderMarkdown(accumulated);
-          els.chatViewport.scrollTop = els.chatViewport.scrollHeight;
-        } else if (data.type === 'error') {
-          streamError = data.message || 'An API error occurred.';
-        }
-      }
-    }
-
-    if (streamError) {
-      throw new Error(streamError);
+    if (state.mode === 'browser') {
+      await streamViaGeminiRest(cleaned, priorHistory, appendChunk);
+    } else {
+      await streamViaServer(cleaned, priorHistory, appendChunk);
     }
 
     active.messages.push({
@@ -467,22 +620,67 @@ async function init() {
   loadSessionState();
   renderAll();
 
-  try {
-    const res = await fetch('/api/health');
-    if (res.ok) {
-      const health = await res.json();
-      state.configured = Boolean(health.configured);
-      state.model = health.model || state.model;
+  const isStaticHost =
+    window.location.hostname.endsWith('github.io') || window.location.protocol === 'file:';
+
+  if (!isStaticHost) {
+    try {
+      const res = await fetch('./api/health');
+      if (res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const health = await res.json();
+          state.mode = 'server';
+          state.configured = Boolean(health.configured);
+          state.model = health.model || state.model;
+          renderAll();
+          return;
+        }
+      }
+    } catch {
+      // Fall back to static browser mode
     }
-  } catch {
-    state.configured = false;
   }
 
+  state.mode = 'browser';
+  loadBrowserCredentials();
+  state.configured = Boolean(state.browserApiKey);
   renderAll();
 }
 
 els.newChatBtn.addEventListener('click', startNewConversation);
 els.clearChatBtn.addEventListener('click', clearActiveConversation);
+
+els.byokForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const key = els.byokInput.value.trim();
+  if (!key) {
+    showInputNotice('Please paste a valid Gemini API key.');
+    return;
+  }
+  showInputNotice('');
+  saveBrowserApiKey(key);
+  els.byokInput.value = '';
+  renderAll();
+  els.chatInput.focus();
+});
+
+els.clearKeyBtn.addEventListener('click', () => {
+  saveBrowserApiKey('');
+  showInputNotice('');
+  toggleSidebar(false);
+  renderAll();
+});
+
+els.modelSelect.addEventListener('change', () => {
+  state.model = els.modelSelect.value;
+  try {
+    sessionStorage.setItem(BYOK_MODEL_KEY, state.model);
+  } catch {
+    // Ignore storage errors
+  }
+  renderSidebar();
+});
 
 els.openSidebarBtn.addEventListener('click', () => toggleSidebar(true));
 els.closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));

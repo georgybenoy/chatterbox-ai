@@ -188,6 +188,30 @@ body {
   margin-top: auto;
   padding-top: 0.75rem;
   border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.browser-model-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.browser-model-row select {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.32rem 0.45rem;
+  font-size: 0.76rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .status-line {
@@ -202,10 +226,29 @@ body {
   color: var(--muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.74rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text-link-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  cursor: pointer;
+  text-decoration: underline;
+  flex-shrink: 0;
+}
+
+.text-link-btn:hover {
+  color: var(--text);
 }
 
 .badge {
   font-weight: 600;
+  flex-shrink: 0;
 }
 
 .badge-ok {
@@ -299,7 +342,7 @@ body {
 /* Welcome Screen */
 .welcome-screen {
   text-align: center;
-  padding: 2.5rem 0 1rem;
+  padding: 2.25rem 0 1rem;
 }
 
 .aura-stage {
@@ -346,7 +389,7 @@ body {
   font-size: 0.95rem;
   color: var(--muted);
   max-width: 440px;
-  margin: 0 auto 1.5rem;
+  margin: 0 auto 1.4rem;
   line-height: 1.5;
 }
 
@@ -373,6 +416,66 @@ body {
   padding: 0.12rem 0.35rem;
   border-radius: 5px;
   color: #fef9c3;
+}
+
+/* BYOK Key Input Card */
+.byok-card {
+  max-width: 520px;
+  margin: 0 auto 1.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0.85rem;
+  text-align: left;
+}
+
+.byok-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.byok-row input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.58rem 0.95rem;
+  color: var(--text);
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.byok-row input:focus {
+  border-color: var(--lime-border);
+}
+
+.byok-btn {
+  background: var(--lime);
+  color: #141513;
+  border: none;
+  border-radius: 999px;
+  padding: 0.58rem 1.05rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.byok-btn:hover {
+  background: var(--lime-bright);
+}
+
+.byok-help {
+  margin: 0.55rem 0.2rem 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.byok-help a {
+  color: var(--lime);
+  text-decoration: underline;
 }
 
 .starter-pills {
@@ -690,6 +793,11 @@ body {
   .hero-spark {
     width: 54px;
     height: 54px;
+  }
+
+  .byok-row {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .message-user-bubble {
