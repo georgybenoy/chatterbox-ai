@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatterBox AI — Streamlit &amp; Gemini Chatbot</title>
+  <meta name="description" content="ChatterBox AI is a clean, beginner-friendly multi-turn AI chatbot built with Python, Streamlit, and the Google Gen AI SDK." />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131826;
+      --surface-elevated: #181f32;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #6366f1;
+      --violet: #8b5cf6;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --max-width: 1040px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(ellipse 75% 38% at 50% -8%, rgba(99, 102, 241, 0.16), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Header */
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .nav a:hover {
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 4.5rem 0 3rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 18ch;
+      background: linear-gradient(135deg, #f8fafc 30%, #a5b4fc 75%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      margin: 0 0 2rem;
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.78rem 1.35rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(129, 140, 248, 0.5);
+      background: var(--surface-elevated);
+    }
+
+    .cta-note {
+      margin-top: 0.9rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .cta-note code {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.4rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #c7d2fe;
+    }
+
+    /* Preview Frame */
+    .preview-section {
+      padding: 1rem 0 4rem;
+    }
+
+    .window-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1rem;
+      background: #0f1422;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.3);
+    }
+
+    .window-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Features & Setup */
+    .section {
+      padding: 3rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    .section-lead {
+      margin: 0 0 2rem;
+      color: var(--muted);
+      max-width: 60ch;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.3rem 1.4rem;
+      min-width: 0;
+    }
+
+    .card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.04rem;
+      color: #f8fafc;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: #a5b4fc;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 0.7rem;
+    }
+
+    pre {
+      margin: 0.75rem 0 0;
+      padding: 0.85rem 1rem;
+      border-radius: 9px;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 0.83rem;
+      color: #e2e8f0;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0 2.5rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        padding: 3rem 0 2rem;
+      }
+      .grid-2,
+      .steps {
+        grid-template-columns: 1fr;
+      }
+      .nav {
+        gap: 0.85rem;
+        font-size: 0.84rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 1rem;
+      }
+      .topbar-inner {
+        height: auto;
+        min-height: 58px;
+        padding: 0.6rem 0;
+        flex-wrap: wrap;
+      }
+      .nav {
+        gap: 0.75rem;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <img src="assets/logo.png" alt="ChatterBox AI logo" />
+        <span>ChatterBox AI</span>
+      </a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#preview">Preview</a>
+        <a href="#features">Features</a>
+        <a href="#setup">Run &amp; Deploy</a>
+        <a href="https://github.com/georgybenoy/chatterbox-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <h1>Friendly, intelligent conversations powered by Gemini.</h1>
+        <p>
+          ChatterBox AI is a beginner-friendly Python and Streamlit chatbot using the official Google Gen AI SDK.
+          It supports multi-turn context, streaming replies, session chat switching, and secure environment configuration.
+        </p>
+        <div class="cta-row">
+          <!-- Once deployed on Streamlit Community Cloud, replace the href below with your https://<app>.streamlit.app URL -->
+          <a
+            id="live-demo-link"
+            class="btn btn-primary"
+            href="https://share.streamlit.io/deploy?repository=georgybenoy/chatterbox-ai&branch=main&mainModule=app.py"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Launch / Deploy Live Demo
+          </a>
+          <a
+            class="btn btn-secondary"
+            href="https://github.com/georgybenoy/chatterbox-ai"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Source on GitHub
+          </a>
+        </div>
+        <p class="cta-note">
+          Live Python execution runs on Streamlit Community Cloud so your <code>GEMINI_API_KEY</code> stays safely in server-side Secrets.
+        </p>
+      </div>
+    </section>
+
+    <section id="preview" class="preview-section">
+      <div class="container">
+        <div class="window-frame">
+          <div class="window-bar">
+            <div class="window-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span>ChatterBox AI — Streamlit Interface</span>
+            <span>gemini-2.5-flash</span>
+          </div>
+          <img
+            src="assets/screenshot-welcome.png"
+            alt="ChatterBox AI dark-themed welcome interface showing sidebar controls, starter prompts, and bottom chat input"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <h2>Built for clarity and real conversations</h2>
+        <p class="section-lead">
+          Clean Python architecture without hardcoded keys or mock responses.
+        </p>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Multi-Turn Context</h3>
+            <p>Reconstructs conversation history with <code>types.Content</code> and <code>client.chats.create()</code> so follow-up questions preserve context across Streamlit reruns.</p>
+          </article>
+          <article class="card">
+            <h3>Streaming Replies</h3>
+            <p>Shows a thinking indicator until the first response chunk arrives, then streams formatted Markdown directly into the chat feed.</p>
+          </article>
+          <article class="card">
+            <h3>Session Chat Controls</h3>
+            <p>Start new conversations, switch between active session chats, or clear the current thread back to the welcome screen from the sidebar.</p>
+          </article>
+          <article class="card">
+            <h3>Local &amp; Cloud Ready</h3>
+            <p>Reads <code>GEMINI_API_KEY</code> and <code>GEMINI_MODEL</code> from <code>.env</code> locally and falls back cleanly to <code>st.secrets</code> on Streamlit Community Cloud.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup" class="section">
+      <div class="container">
+        <h2>Run locally or deploy your own instance</h2>
+        <p class="section-lead">
+          Get ChatterBox AI running in three steps with Python 3.10+ and a Google AI Studio key.
+        </p>
+        <div class="steps">
+          <div class="card">
+            <div class="step-num">1</div>
+            <h3>Install</h3>
+            <p>Clone the repository, activate a virtual environment, and install dependencies.</p>
+            <pre><code>git clone https://github.com/georgybenoy/chatterbox-ai.git
+cd chatterbox-ai
+pip install -r requirements.txt</code></pre>
+          </div>
+          <div class="card">
+            <div class="step-num">2</div>
+            <h3>Configure Key</h3>
+            <p>Copy <code>.env.example</code> to <code>.env</code> and add your Gemini API key.</p>
+            <pre><code>GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-2.5-flash</code></pre>
+          </div>
+          <div class="card">
+            <div class="step-num">3</div>
+            <h3>Launch App</h3>
+            <p>Start the Streamlit server locally or deploy <code>app.py</code> with Secrets.</p>
+            <pre><code>streamlit run app.py</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>ChatterBox AI &mdash; MIT Licensed</span>
+      <div class="footer-links">
+        <a href="https://github.com/georgybenoy/chatterbox-ai/blob/main/README.md" target="_blank" rel="noopener noreferrer">Documentation</a>
+        <a href="https://github.com/georgybenoy/chatterbox-ai/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

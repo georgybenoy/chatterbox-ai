@@ -52,11 +52,17 @@
 ```text
 chatterbox-ai/
 │
+├── .github/
+│   └── workflows/
+│       └── pages.yml        # GitHub Actions workflow for GitHub Pages
 ├── .streamlit/
 │   └── config.toml          # Native dark theme configuration
 ├── assets/
 │   ├── logo.png             # ChatterBox AI application icon
 │   └── screenshot-welcome.png
+├── docs/
+│   ├── assets/              # Static assets for the GitHub Pages showcase
+│   └── index.html           # GitHub Pages showcase & live demo landing page
 ├── app.py                   # Main Streamlit application
 ├── requirements.txt         # Python dependencies
 ├── .env.example             # Environment variable template
@@ -169,6 +175,18 @@ ChatterBox AI is ready for one-click deployment to [Streamlit Community Cloud](h
    ```
 
 5. Click **Deploy**. `app.py` automatically reads `st.secrets` in the cloud while continuing to support `.env` locally.
+
+---
+
+## GitHub Pages Showcase Site
+
+Because GitHub Pages serves static HTML/CSS/JS and cannot execute a Python server or protect a server-side `GEMINI_API_KEY`, this repository includes a static showcase site in [docs/index.html](docs/index.html) and an automated workflow in [.github/workflows/pages.yml](.github/workflows/pages.yml).
+
+1. On GitHub, open your repository's **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions** (or **Deploy from a branch** → `main` / `/docs`).
+3. Your showcase site will be published at:
+   `https://georgybenoy.github.io/chatterbox-ai/`
+4. After deploying the live Streamlit backend on Streamlit Community Cloud, replace the `href` on `#live-demo-link` in `docs/index.html` with your `https://<your-app>.streamlit.app` URL so visitors can launch your live demo directly.
 
 ---
 
