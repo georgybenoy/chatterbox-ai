@@ -4,7 +4,7 @@
 
 # ChatterBox AI
 
-**ChatterBox AI** is a clean, beginner-friendly AI chatbot web application built with **Node.js**, **Express**, and the official **Google Gen AI SDK (`@google/genai`)**. It provides an interactive, multi-turn conversational experience with Server-Sent Events (SSE) streaming, session-based chat management, a responsive dark indigo-violet interface, and graceful error handling.
+**ChatterBox AI** is a clean, beginner-friendly AI chatbot web application built with **Node.js**, **Express**, and the official **Google Gen AI SDK (`@google/genai`)**. It provides an interactive, multi-turn conversational experience with Server-Sent Events (SSE) streaming, session-based chat management, a dark charcoal and lime-gold interface, and graceful error handling.
 
 ---
 
@@ -14,10 +14,10 @@
 - **Real-Time Streaming & Loading State**: Displays a thinking indicator while waiting for the first token, then streams responses over Server-Sent Events (`POST /api/chat`).
 - **Consistent AI Personality**: Configured with a dedicated `systemInstruction` so ChatterBox AI stays friendly, clear, helpful, and conversational.
 - **Session Chat Management**:
-  - **New Conversation**: Start fresh conversations while keeping earlier session chats accessible in the sidebar.
-  - **Clear Current Chat**: Reset the active conversation back to the welcome screen with one click.
-  - **Session History Switcher**: Switch between conversations created during your active browser session (`sessionStorage`).
-- **Modern Dark UI**: Custom dark theme with subtle indigo/violet accents, distinct user and assistant message cards, an empty-state welcome screen with clickable starter prompts, and a responsive mobile drawer.
+  - **New chat**: Start fresh conversations while keeping earlier session chats accessible in the sidebar.
+  - **Clear chat**: Reset the active conversation back to the welcome screen with one click.
+  - **History Switcher**: Switch between conversations created during your active browser session (`sessionStorage`).
+- **Minimal Dark UI**: Dark charcoal theme (`#141513` / `#20221E`) with lime-gold accents (`#D9F53B`), right-aligned user bubbles, unboxed assistant replies, quick-start prompt pills, and a responsive mobile drawer.
 - **Configurable & Secure**:
   - Model selection configurable via `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`).
   - API credentials loaded strictly on the Node.js server via `dotenv` — never exposed in frontend JavaScript.
@@ -43,7 +43,7 @@
 ### Welcome Screen & Empty State
 ![ChatterBox AI Welcome Screen](assets/screenshot-welcome.png)
 
-> *Dark theme with indigo-purple accents, sidebar chat management controls, configuration status card, starter prompt cards, and bottom message composer.*
+> *Dark charcoal and lime-gold interface with sidebar chat controls, compact status footer, starter prompt pills, and bottom composer.*
 
 ---
 
@@ -163,11 +163,21 @@ npm test
 
 ## Deployment
 
-### Deploying the Node.js App (Render, Railway, Fly.io, etc.)
+### Deploying to Vercel
 
-ChatterBox AI runs as a standard Node.js web service (`npm start`, listening on `process.env.PORT`):
+[server.js](server.js) exports the Express app via `export default app` (and skips `app.listen()` when `process.env.VERCEL` is set) while Vercel serves `public/` statically:
 
-1. Connect your GitHub repository (`https://github.com/georgybenoy/chatterbox-ai`) to your Node.js hosting provider.
+1. Import `https://github.com/georgybenoy/chatterbox-ai` into [Vercel](https://vercel.com/).
+2. Under **Settings → Environment Variables**, add:
+   - `GEMINI_API_KEY`: Your Google AI Studio key
+   - `GEMINI_MODEL`: `gemini-3.5-flash-lite` (optional)
+3. Deploy — live at **https://chatterbox-ai-nine.vercel.app** (or your assigned `.vercel.app` domain).
+
+### Deploying to Other Node.js Hosts (Render, Railway, Fly.io)
+
+ChatterBox AI also runs as a standard Node.js web service (`npm start`, listening on `process.env.PORT`):
+
+1. Connect your GitHub repository to your Node.js hosting provider.
 2. Set the build command to `npm install` and start command to `npm start`.
 3. Add `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) in your provider's **Environment Variables** settings.
 
@@ -175,8 +185,8 @@ ChatterBox AI runs as a standard Node.js web service (`npm start`, listening on 
 
 The `docs/` folder hosts the full **ChatterBox AI** interface directly on GitHub Pages at **https://georgybenoy.github.io/chatterbox-ai/** via [.github/workflows/pages.yml](.github/workflows/pages.yml):
 
-- Because GitHub Pages serves static files, it automatically switches to **browser (BYOK) mode**: visitors paste their own Gemini API key into the masked input (saved only in `sessionStorage` for that tab) and chat directly via the Gemini REST streaming endpoint.
-- When running locally with `npm start` (or on a Node.js host), the app detects `/api/health` and routes requests through `server.js` using your server-side `GEMINI_API_KEY`.
+- Because GitHub Pages serves static files, it automatically switches to **browser (BYOK) mode**: visitors paste their own Gemini API key into the masked input (saved only in `sessionStorage` for that tab), pick a Gemini model in the sidebar, and chat directly via the Gemini REST streaming endpoint.
+- When running locally with `npm start` or on Vercel/Node.js hosts, the app detects `./api/health` and routes requests through `server.js` using your server-side `GEMINI_API_KEY`.
 
 ---
 
@@ -194,12 +204,16 @@ The `docs/` folder hosts the full **ChatterBox AI** interface directly on GitHub
    - *Challenge*: If an API error occurs mid-conversation, leaving a dangling user turn without a model reply breaks alternating `user`/`model` history.
    - *Solution*: Failed user turns are tagged with `skipHistory: true` on the client and filtered by `buildGeminiHistory()` on the server, preserving error visibility in the UI without corrupting future turns.
 
+4. **Supporting Both Express Servers and Vercel Serverless Functions**
+   - *Challenge*: Vercel invokes `server.js` as a serverless handler expecting `export default app`, whereas running locally with `node server.js` expects `app.listen()`.
+   - *Solution*: Exported `export default app` from `server.js` and guarded `app.listen()` with `!process.env.VERCEL` alongside `isMainModule`.
+
 ---
 
 ## Future Improvements
 
 - Persistent chat storage using SQLite or PostgreSQL across browser sessions.
-- Runtime model switcher in the sidebar.
+- Runtime model switcher in server mode (already available in browser BYOK mode).
 - File and image attachment support leveraging Gemini's multimodal capabilities.
 - Export conversations as Markdown or JSON files.
 
