@@ -23,7 +23,7 @@ const state = {
   conversations: {},
   activeChatId: null,
   configured: false,
-  model: 'gemini-2.5-flash',
+  model: 'gemini-3.5-flash-lite',
   isGenerating: false,
 };
 

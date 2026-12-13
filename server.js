@@ -7,7 +7,7 @@ import { ApiError, GoogleGenAI } from '@google/genai';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const DEFAULT_MODEL = 'gemini-2.5-flash';
+export const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 export const SYSTEM_INSTRUCTION =
   'You are ChatterBox AI, a friendly, intelligent, and helpful AI assistant. ' +
@@ -67,7 +67,7 @@ export function formatApiError(error, modelName) {
   if (status === 404) {
     return (
       `The configured model "${modelName}" was not found or is unavailable. ` +
-      'Try setting GEMINI_MODEL=gemini-2.5-flash in your .env file.'
+      'Try setting GEMINI_MODEL=gemini-3.5-flash-lite in your .env file.'
     );
   }
   if (status === 429) {

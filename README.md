@@ -19,7 +19,7 @@
   - **Session History Switcher**: Switch between conversations created during your active browser session (`sessionStorage`).
 - **Modern Dark UI**: Custom dark theme with subtle indigo/violet accents, distinct user and assistant message cards, an empty-state welcome screen with clickable starter prompts, and a responsive mobile drawer.
 - **Configurable & Secure**:
-  - Model selection configurable via `GEMINI_MODEL` (defaults to `gemini-2.5-flash`).
+  - Model selection configurable via `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`).
   - API credentials loaded strictly on the Node.js server via `dotenv` — never exposed in frontend JavaScript.
   - Graceful handling of missing API keys, empty messages, rate limits, and network/API errors.
 
@@ -31,7 +31,7 @@
 | :--- | :--- |
 | **Runtime** | Node.js 18+ (tested on Node.js v22) |
 | **Backend Server** | [Express](https://expressjs.com/) |
-| **AI SDK & Model** | [Google Gen AI Node.js SDK (`@google/genai`)](https://www.npmjs.com/package/@google/genai) + Gemini (`gemini-2.5-flash` default) |
+| **AI SDK & Model** | [Google Gen AI Node.js SDK (`@google/genai`)](https://www.npmjs.com/package/@google/genai) + Gemini (`gemini-3.5-flash-lite` default) |
 | **Frontend** | Vanilla HTML5, CSS3, ES Modules / Browser Fetch + SSE |
 | **Configuration** | `dotenv` (`.env`) |
 | **Version Control** | Git & GitHub |
@@ -124,12 +124,12 @@ ChatterBox AI loads configuration from environment variables on the server using
 
    ```env
    GEMINI_API_KEY=your_actual_gemini_api_key_here
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    PORT=3000
    ```
 
    - `GEMINI_API_KEY`: Required. Obtain a key from [Google AI Studio](https://aistudio.google.com/apikey).
-   - `GEMINI_MODEL`: Optional. Defaults to `gemini-2.5-flash`. Other supported options include `gemini-2.5-pro` and `gemini-2.5-flash-lite`.
+   - `GEMINI_MODEL`: Optional. Defaults to `gemini-3.5-flash-lite`. Other supported options include `gemini-3.5-flash`, `gemini-flash-latest`, and `gemini-pro-latest`.
    - `PORT`: Optional. Defaults to `3000`.
 
 > **Security Note:** `.env` and `node_modules/` are listed in `.gitignore` so your credentials and dependencies are never committed to GitHub.
