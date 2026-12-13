@@ -31,10 +31,7 @@
             </defs>
           </svg>
         </div>
-        <div>
-          <div class="brand-title">ChatterBox</div>
-          <div class="brand-sub">AI Assistant</div>
-        </div>
+        <div class="brand-title">ChatterBox AI</div>
         <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
           ✕
         </button>
@@ -42,33 +39,22 @@
 
       <div class="sidebar-actions">
         <button id="new-chat-btn" class="btn btn-primary" type="button">
-          <span aria-hidden="true">＋</span> New Conversation
+          New chat
         </button>
         <button id="clear-chat-btn" class="btn btn-secondary" type="button" disabled>
-          <span aria-hidden="true">↺</span> Clear Current Chat
+          Clear chat
         </button>
       </div>
 
       <div id="session-chats-section" class="session-chats-section hidden">
-        <div class="section-label">Recent Chats</div>
+        <div class="section-label">History</div>
         <div id="session-chats-list" class="session-chats-list"></div>
       </div>
 
       <div class="sidebar-footer">
-        <div class="section-label">Environment</div>
-        <div class="status-card">
-          <div class="status-row">
-            <span>Status</span>
-            <span id="status-badge" class="badge badge-warn">● Checking...</span>
-          </div>
-          <div class="status-row">
-            <span>Model</span>
-            <code id="model-badge">gemini-3.5-flash-lite</code>
-          </div>
-          <div class="status-row">
-            <span>Messages</span>
-            <span id="message-count">0</span>
-          </div>
+        <div class="status-line">
+          <span id="status-badge" class="badge badge-warn">Checking...</span>
+          <code id="model-badge">gemini-3.5-flash-lite</code>
         </div>
       </div>
     </aside>
@@ -78,9 +64,9 @@
         <button id="open-sidebar-btn" class="icon-btn mobile-only-flex" type="button" aria-label="Open menu">
           ☰
         </button>
-        <div class="model-pill" aria-label="Active assistant and model">
-          <span class="model-pill-name">ChatterBox</span>
-          <span id="header-model-tag" class="model-pill-tag">3.5 Lite</span>
+        <div class="model-pill" aria-label="Active model">
+          <span>ChatterBox</span>
+          <span id="header-model-tag" class="model-pill-tag">3.5 Flash Lite</span>
         </div>
         <div class="header-spacer"></div>
       </header>
@@ -105,31 +91,19 @@
               </svg>
             </div>
 
-            <p class="welcome-eyebrow">Ready to help</p>
-            <h1 class="welcome-title">
-              How Can I Help You<br /><strong>Think &amp; Build Today?</strong>
-            </h1>
+            <h1 class="welcome-title">What are you working on?</h1>
             <p class="welcome-desc">
-              Friendly, intelligent conversations powered by Gemini. Ask anything below or start from a prompt.
+              Ask a question, paste code to debug, or pick a prompt below.
             </p>
 
             <div id="missing-key-banner" class="alert-banner hidden" role="alert">
-              <span class="alert-icon" aria-hidden="true">🔑</span>
               <div>
-                <strong>Gemini API key not found.</strong> ChatterBox AI needs a <code>GEMINI_API_KEY</code> to reply.
-                <ul>
-                  <li>
-                    <strong>Local setup:</strong> Copy <code>.env.example</code> to <code>.env</code> and add your key from
-                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
-                  </li>
-                  <li>
-                    <strong>Deployment:</strong> Set <code>GEMINI_API_KEY</code> in your Node.js host environment variables.
-                  </li>
-                </ul>
+                <strong>API key missing.</strong> Set <code>GEMINI_API_KEY</code> in <code>.env</code> (copied from <code>.env.example</code>) using a key from
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>, then restart the server.
               </div>
             </div>
 
-            <div id="starter-grid" class="starter-grid"></div>
+            <div id="starter-grid" class="starter-pills"></div>
           </section>
 
           <section id="messages-list" class="messages-list hidden" aria-live="polite"></section>
@@ -143,37 +117,14 @@
             <textarea
               id="chat-input"
               rows="1"
-              placeholder="Ask a task or anything?"
-              aria-label="Ask a task or anything"
+              placeholder="Ask anything..."
+              aria-label="Ask anything"
             ></textarea>
-            <div class="composer-toolbar">
-              <div class="composer-tools-left">
-                <button
-                  id="quick-new-chat-btn"
-                  class="tool-circle-btn"
-                  type="button"
-                  title="New conversation"
-                  aria-label="Start new conversation"
-                >
-                  ＋
-                </button>
-                <button
-                  id="quick-clear-chat-btn"
-                  class="tool-circle-btn"
-                  type="button"
-                  title="Clear current chat"
-                  aria-label="Clear current conversation"
-                  disabled
-                >
-                  ↺
-                </button>
-              </div>
-              <button id="send-btn" class="send-btn" type="submit" aria-label="Send message">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M21.4 3.4a1 1 0 0 0-1.05-.21l-17 6.5a1 1 0 0 0 .06 1.88l6.95 2.32 2.32 6.95a1 1 0 0 0 .94.68h.03a1 1 0 0 0 .92-.63l6.5-17a1 1 0 0 0-.67-1.49Z" />
-                </svg>
-              </button>
-            </div>
+            <button id="send-btn" class="send-btn" type="submit" aria-label="Send message">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.4 3.4a1 1 0 0 0-1.05-.21l-17 6.5a1 1 0 0 0 .06 1.88l6.95 2.32 2.32 6.95a1 1 0 0 0 .94.68h.03a1 1 0 0 0 .92-.63l6.5-17a1 1 0 0 0-.67-1.49Z" />
+              </svg>
+            </button>
           </form>
         </div>
       </footer>

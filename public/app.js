@@ -2,20 +2,20 @@ const STORAGE_KEY = 'chatterbox_ai_session_v1';
 
 const STARTER_PROMPTS = [
   {
-    title: 'Explain a concept',
-    prompt: 'Explain how REST APIs work using a simple everyday analogy.',
+    label: 'Explain REST APIs simply',
+    prompt: 'Explain how REST APIs work in plain language with one short example.',
   },
   {
-    title: 'Debug code',
-    prompt: 'What are the most common causes of TypeError in JavaScript and how can I avoid them?',
+    label: 'Debug a JS TypeError',
+    prompt: 'What causes a JavaScript TypeError and how do I track it down quickly?',
   },
   {
-    title: 'Brainstorm ideas',
-    prompt: 'Give me 5 beginner-friendly Node.js project ideas I can build over a weekend.',
+    label: 'SQL vs NoSQL',
+    prompt: 'Compare SQL and NoSQL databases briefly so I know when to pick each.',
   },
   {
-    title: 'Compare technologies',
-    prompt: 'Compare SQL and NoSQL databases simply so I know when to use each.',
+    label: 'Node.js project ideas',
+    prompt: 'Suggest 4 small Node.js CLI or web projects I can finish in a weekend.',
   },
 ];
 
@@ -49,14 +49,11 @@ const els = {
   closeSidebarBtn: document.getElementById('close-sidebar-btn'),
   newChatBtn: document.getElementById('new-chat-btn'),
   clearChatBtn: document.getElementById('clear-chat-btn'),
-  quickNewChatBtn: document.getElementById('quick-new-chat-btn'),
-  quickClearChatBtn: document.getElementById('quick-clear-chat-btn'),
   sessionChatsSection: document.getElementById('session-chats-section'),
   sessionChatsList: document.getElementById('session-chats-list'),
   statusBadge: document.getElementById('status-badge'),
   modelBadge: document.getElementById('model-badge'),
   headerModelTag: document.getElementById('header-model-tag'),
-  messageCount: document.getElementById('message-count'),
   chatViewport: document.getElementById('chat-viewport'),
   welcomeScreen: document.getElementById('welcome-screen'),
   missingKeyBanner: document.getElementById('missing-key-banner'),
@@ -70,7 +67,7 @@ const els = {
 
 function createConversationRecord() {
   const id = Math.random().toString(36).slice(2, 10);
-  return { id, title: 'New Chat', messages: [] };
+  return { id, title: 'New chat', messages: [] };
 }
 
 function saveSessionState() {
@@ -118,7 +115,7 @@ function getActiveConversation() {
 
 function deriveChatTitle(prompt) {
   const cleaned = prompt.trim().replace(/\s+/g, ' ');
-  return cleaned.length <= 34 ? cleaned : `${cleaned.slice(0, 31).trimEnd()}...`;
+  return cleaned.length <= 32 ? cleaned : `${cleaned.slice(0, 29).trimEnd()}...`;
 }
 
 function formatModelTag(modelName) {
@@ -239,7 +236,7 @@ function startNewConversation() {
 function clearActiveConversation() {
   const active = getActiveConversation();
   active.messages = [];
-  active.title = 'New Chat';
+  active.title = 'New chat';
   saveSessionState();
   showInputNotice('');
   toggleSidebar(false);
@@ -250,9 +247,7 @@ function renderSidebar() {
   const active = getActiveConversation();
   const hasMessages = active.messages.length > 0;
   els.clearChatBtn.disabled = !hasMessages || state.isGenerating;
-  els.quickClearChatBtn.disabled = !hasMessages || state.isGenerating;
   els.newChatBtn.disabled = state.isGenerating;
-  els.quickNewChatBtn.disabled = state.isGenerating;
 
   const chats = Object.values(state.conversations).reverse();
   const visibleChats = chats.filter((c) => c.messages.length > 0);
@@ -266,7 +261,7 @@ function renderSidebar() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `chat-nav-btn${chat.id === active.id ? ' active' : ''}`;
-      btn.textContent = `💬 ${chat.title}`;
+      btn.textContent = chat.title;
       btn.disabled = state.isGenerating;
       btn.addEventListener('click', () => {
         state.activeChatId = chat.id;
@@ -281,16 +276,15 @@ function renderSidebar() {
   }
 
   if (state.configured) {
-    els.statusBadge.textContent = '● Connected';
+    els.statusBadge.textContent = 'Connected';
     els.statusBadge.className = 'badge badge-ok';
   } else {
-    els.statusBadge.textContent = '● Key Missing';
+    els.statusBadge.textContent = 'Key missing';
     els.statusBadge.className = 'badge badge-warn';
   }
 
   els.modelBadge.textContent = state.model;
   els.headerModelTag.textContent = formatModelTag(state.model);
-  els.messageCount.textContent = String(active.messages.filter((m) => !m.isError).length);
 }
 
 function createMessageElement(msg) {
@@ -319,7 +313,7 @@ function createMessageElement(msg) {
   body.className = 'message-body';
   if (msg.isThinking) {
     body.innerHTML =
-      '<div class="thinking-indicator"><span class="spinner-ring"></span><span>Listening &amp; thinking...</span></div>';
+      '<div class="thinking-indicator"><span class="spinner-ring"></span><span>Thinking...</span></div>';
   } else {
     body.innerHTML = renderMarkdown(msg.content);
   }
@@ -340,9 +334,9 @@ function renderMainArea() {
   for (const starter of STARTER_PROMPTS) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'starter-card';
+    btn.className = 'starter-pill';
     btn.disabled = !state.configured || state.isGenerating;
-    btn.innerHTML = `<strong>${escapeHtml(starter.title)}</strong>${escapeHtml(starter.prompt)}`;
+    btn.textContent = starter.label;
     btn.addEventListener('click', () => sendPrompt(starter.prompt));
     els.starterGrid.appendChild(btn);
   }
@@ -488,9 +482,7 @@ async function init() {
 }
 
 els.newChatBtn.addEventListener('click', startNewConversation);
-els.quickNewChatBtn.addEventListener('click', startNewConversation);
 els.clearChatBtn.addEventListener('click', clearActiveConversation);
-els.quickClearChatBtn.addEventListener('click', clearActiveConversation);
 
 els.openSidebarBtn.addEventListener('click', () => toggleSidebar(true));
 els.closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));
